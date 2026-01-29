@@ -52,6 +52,7 @@
             type="button"
             class="inline-flex w-full min-h-12 items-center justify-center rounded-full border border-slate-200/15 bg-white/5 px-5 py-3 text-center text-sm font-semibold leading-snug text-white/90 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300/70 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 whitespace-normal"
             [disabled]="!canTakeNextTicket()"
+            (click)="takeNextTicket(false)"
           >
             Tomar siguiente ticket
           </button>
@@ -60,6 +61,7 @@
             type="button"
             class="inline-flex w-full min-h-12 items-center justify-center rounded-full border border-amber-400/30 bg-amber-500/15 px-5 py-3 text-center text-sm font-semibold leading-snug text-white/90 transition hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300/70 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 whitespace-normal"
             [disabled]="!canTakeNextTicket()"
+            (click)="takeNextTicket(true)"
           >
             Forzar normal
           </button>
@@ -117,7 +119,7 @@
               <div class="flex items-center justify-between gap-4">
                 <p class="text-sm font-semibold text-white/90">{{ ticket.id }}</p>
                 <p class="text-xs text-slate-300/70">
-                  @if (ticket.category === 'priority') { Prioritario } @else { Normal }
+                  @if (ticket.prefix === 'P') { Prioritario } @else { Normal }
                 </p>
               </div>
             </li>
