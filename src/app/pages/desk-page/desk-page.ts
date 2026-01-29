@@ -3,12 +3,14 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   OnDestroy,
   signal,
 } from '@angular/core';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { WebSocketService } from '../../web-sockets/services/websocket.service';
 import { Ticket } from '../../types';
+import { TicketService } from '../../services/ticket.service';
 
 @Component({
   selector: 'app-desk-page',
@@ -19,6 +21,7 @@ import { Ticket } from '../../types';
 export class DeskPage implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly websocketService = inject(WebSocketService);
+  private readonly ticketService = inject(TicketService);
 
   protected readonly deskId = computed(() => {
     const routeDeskNumber = this.route.snapshot.paramMap.get('deskNumber') ?? '1';
@@ -26,8 +29,18 @@ export class DeskPage implements OnDestroy {
     return Number.isFinite(parsedDeskNumber) && parsedDeskNumber > 0 ? parsedDeskNumber : 1;
   });
 
-  protected readonly queueCount = signal(0);
-  protected readonly currentTicketId = signal<string | null>(null); // null
+  protected readonly queueCount = computed(() => {
+    return this.ticketService.queueCount();
+  });
+
+  // protected readonly currentTicketId = signal<string | null>(null); // null
+  protected readonly currentTicketId = linkedSignal<string | null>(() => {
+    const deskId = this.deskId();
+    const lastTicket = this.ticketService.activeByDesk()[deskId];
+
+    return lastTicket?.id || null;
+  });
+
   protected readonly recentTickets = signal<Ticket[]>([
     // { id: 'A-001', category: 'normal' },
     // { id: 'A-002', category: 'priority' },
@@ -42,10 +55,6 @@ export class DeskPage implements OnDestroy {
 
   private onMessage$ = this.websocketService.onMessage.subscribe((message) => {
     switch (message.type) {
-      case 'QUEUE_STATE':
-        this.queueCount.set(message.payload.state.pendingTotal.combined);
-        break;
-
       case 'NEXT_TICKET_ASSIGNED':
         if (message.payload.ticket) {
           this.recentTickets.update((prev) => [message.payload.ticket!, ...prev].slice(0, 8));
