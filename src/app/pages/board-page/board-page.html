@@ -102,7 +102,9 @@
                 <p class="text-4xl font-extrabold tracking-tight text-white tabular-nums">
                   {{ attendedTickets()[0]?.id }}
                 </p>
-                <p class="text-base font-bold text-white/90">{{ attendedTickets()[0]?.desk }}</p>
+                <p class="text-base font-bold text-white/90">
+                  {{ attendedTickets()[0]?.deskNumber }}
+                </p>
               </div>
             </div>
             }
@@ -114,7 +116,7 @@
                   <p class="text-2xl font-extrabold tracking-tight text-white tabular-nums">
                     {{ ticket.id }}
                   </p>
-                  <p class="text-xl font-bold text-white/90">{{ ticket.desk }}</p>
+                  <p class="text-xl font-bold text-white/90">{{ ticket.deskNumber }}</p>
                 </div>
               </li>
               }
